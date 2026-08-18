@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LICEO-PDSA Portal</title>
+    <style>
+        :root {
+            --primary-maroon: #800000;
+            --secondary-gold: #FFB300;
+            --light-bg: #e9ecef;
+            --text-dark: #212529;
+            --white: #ffffff;
+            --border-color: #ced4da;
+            --success-green: #28a745;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--light-bg);
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: var(--primary-maroon);
+            color: var(--white);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--secondary-gold);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-badge {
+            font-size: 0.85rem;
+            color: var(--white);
+            background-color: rgba(255, 255, 255, 0.15);
+            padding: 6px 12px;
+            border-radius: 4px;
+            display: none;
+            border: 1px solid var(--secondary-gold);
+        }
+
+        .auth-btn {
+            background-color: var(--secondary-gold);
+            color: var(--primary-maroon);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        main {
+            flex: 1;
+            padding: 2rem 5%;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .portal-card {
+            background: var(--white);
+            padding: 2.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 480px;
+            border-top: 5px solid var(--primary-maroon);
+            display: none;
+        }
+
+        .portal-card h2 {
+            color: var(--primary-maroon);
+            margin-bottom: 0.5rem;
+            font-size: 1.8rem;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 0.95rem;
+            background-color: #f8f9fa;
+        }
+
+        .verification-wrapper {
+            display: flex;
+            gap: 8px;
+        }
+
+        .verify-btn {
+            background-color: var(--secondary-gold);
+            color: var(--primary-maroon);
+            border: none;
+            padding: 0 14px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary-maroon);
+            color: var(--white);
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 0.5rem;
+        }
+
+        .submit-btn:hover { background-color: #600000; }
+
+        .secondary-btn {
+            background-color: #ffffff;
+            color: var(--primary-maroon);
+            border: 2px solid var(--primary-maroon);
+            margin-top: 1rem;
+        }
+        .secondary-btn:hover { background-color: #fff0f0; }
+
+        .form-footer { margin-top: 1.2rem; text-align: center; font-size: 0.9rem; }
+        .form-footer a { color: var(--primary-maroon); text-decoration: none; font-weight: 600; }
+
+        .divider {
+            margin: 1.5rem 0 1rem 0;
+            text-align: center;
+            border-bottom: 1px solid #dee2e6;
+            line-height: 0.1em;
+            color: #6c757d;
+        }
+        .divider span { background: #fff; padding: 0 10px; }
+
+        .message { padding: 10px; border-radius: 4px; font-size: 0.9rem; margin-bottom: 1rem; display: none; text-align: center; }
+        .error-msg { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .success-msg { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+
+        #dashboard-view { max-width: 1050px; width: 100%; }
+        
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 850px) {
+            .dashboard-layout { grid-template-columns: 1fr; }
+        }
+
+        .offense-box { background: #fff8f8; border: 1px solid #f5c6cb; padding: 1.5rem; border-radius: 6px; }
+        .info-card-box { background: #eef6ff; border: 1px solid #b6d4fe; padding: 1.5rem; border-radius: 6px; }
+        .selected-summary { margin-top: 15px; padding: 10px; background-color: #e9ecef; border-radius: 4px; font-size: 0.85rem; border-left: 4px solid var(--secondary-gold); }
+
+        .role-tabs {
+            display: flex;
+            background: #e9ecef;
+            padding: 5px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            gap: 5px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            background: none;
+            border: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s;
+            color: #495057;
+        }
+
+        .tab-btn.active {
+            background: var(--primary-maroon);
+            color: var(--white);
+        }
+
+        .history-container {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        .table-responsive { width: 100%; overflow-x: auto; margin-top: 10px; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        th, td { padding: 12px; border-bottom: 1px solid #dee2e6; }
+        th { background-color: #f1f3f5; color: var(--primary-maroon); font-weight: 600; }
+        
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .badge-officer { background: #e8f5e9; color: #2e7d32; }
+        .badge-teacher { background: #e3f2fd; color: #1565c0; }
+
+        .search-box-highlight {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            background: #fff3cd;
+            padding: 12px;
+            border-radius: 4px;
+            border: 1px solid #ffeeba;
+        }
+        .search-box-highlight input { flex: 1; padding: 8px; border: 1px solid var(--border-color); border-radius: 4px; }
+        .search-box-highlight button { padding: 8px 15px; background: var(--primary-maroon); color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+
+        footer { background-color: #1a1a1a; color: #adb5bd; text-align: center; padding: 1.2rem; font-size: 0.85rem; margin-top: auto; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">LICEO-PDSA PORTAL</div>
+        <div class="nav-right">
+            <span id="user-display" class="user-badge"></span>
+            <button id="nav-auth-btn" class="auth-btn" onclick="handleNavbarAction()">Login</button>
+        </div>
+    </header>
+
+    <main>
+        <div id="login-view" class="portal-card">
+            <h2>Sign In</h2>
+            <p class="subtitle">Access your portal profile</p>
+            <div id="login-alert" class="message error-msg"></div>
+            
+            <div class="form-group">
+                <label for="login-email">School Email</label>
+                <input type="email" id="login-email" placeholder="username@liceo.edu.ph">
+            </div>
+            <div class="form-group">
+                <label for="login-pass">Password</label>
+                <input type="password" id="login-pass" placeholder="••••••••">
+            </div>
+            <button class="submit-btn" onclick="processLogin()">Log In</button>
+            
+            <div class="form-footer"><a href="#" onclick="switchView('reset-view')">Forgot Password?</a></div>
+            <div class="divider"><span>New to the Portal?</span></div>
+            <button class="submit-btn secondary-btn" onclick="switchView('signup-view')">Create New Account (Sign Up)</button>
+        </div>
+
+        <div id="signup-view" class="portal-card">
+            <h2>Create Account</h2>
+            <p class="subtitle">Register institutional or family account</p>
+            <div id="signup-alert" class="message error-msg"></div>
+
+            <div class="form-group">
+                <label for="reg-role">Account Role Classification</label>
+                <select id="reg-role">
+                    <option value="PDSA Officer">PDSA Officer</option>
+                    <option value="Teacher">Teacher / Faculty</option>
+                    <option value="Student">Student</option>
+                    <option value="Parent">Parent / Guardian</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="reg-id">ID Number / Reference ID</label>
+                <input type="text" id="reg-id" placeholder="e.g., 2026-00123">
+            </div>
+            <div class="form-group">
+                <label for="reg-email">Institutional / Registered Email</label>
+                <div class="verification-wrapper">
+                    <input type="email" id="reg-email" placeholder="user@liceo.edu.ph">
+                    <button type="button" class="verify-btn" onclick="sendVerificationCode()">Send Code</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="reg-code">Email Verification Code</label>
+                <input type="text" id="reg-code" placeholder="Enter 6-digit OTP code" disabled>
+            </div>
+            <div class="form-group">
+                <label for="reg-pass">Create Password</label>
+                <input type="password" id="reg-pass" placeholder="Minimum 6 characters">
+            </div>
+            <button class="submit-btn" onclick="processSignUp()">Sign Up / Register</button>
+            <div class="form-footer"><p>Already registered? <a href="#" onclick="switchView('login-view')">Back to Sign In</a></p></div>
+        </div>
+
+        <div id="reset-view" class="portal-card">
+            <h2>Reset Password</h2>
+            <p class="subtitle">Enter your email to receive recovery instructions</p>
+            <div id="reset-alert" class="message"></div>
+
+            <div class="form-group">
+                <label for="reset-email">Registered Email</label>
+                <input type="email" id="reset-email" placeholder="username@liceo.edu.ph">
+            </div>
+            <button class="submit-btn" onclick="processPasswordReset()">Send Reset Link</button>
+            <div class="form-footer"><p>Back to <a href="#" onclick="switchView('login-view')">Sign In</a></p></div>
+        </div>
+
+        <div id="dashboard-view" class="portal-card">
+            <h2>PDSA Student Infraction Management Workspace</h2>
+            <p class="subtitle">Centralized tracking system for Parents, Students, Teachers, and Discipline Officers</p>
+            <div id="dashboard-alert" class="message success-msg"></div>
+
+            <div class="dashboard-layout">
+                
+                <div id="left-panel-container">
+                    <div id="offense-log-box" class="offense-box">
+                        <h3 style="color: var(--primary-maroon); font-size: 1.1rem; margin-bottom: 15px; border-bottom: 2px solid var(--secondary-gold); padding-bottom: 5px;">Log New Minor Offense</h3>
+                        
+                        <div class="form-group">
+                            <label>Target Student Name</label>
+                            <input type="text" id="stud-name" placeholder="Juan Dela Cruz">
+                        </div>
+                        <div class="form-group">
+                            <label>Student ID Number</label>
+                            <input type="text" id="stud-id" placeholder="2026-04112">
+                        </div>
+                        <div class="form-group">
+                            <label>Select Infraction</label>
+                            <select id="offense-selector" onchange="updateOffenseDetails()">
+                                <option value="">-- Choose Offense --</option>
+                                <option value="ID Violation">No ID / Improper Lanyard Display</option>
+                                <option value="Uniform Non-compliance">Improper Campus Uniform Configuration</option>
+                                <option value="Grooming Policy">Haircut Policy / Unauthorized Hair Dye</option>
+                                <option value="Campus Loitering">Loitering corridors during class hours</option>
+                                <option value="Littering Infraction">Improper disposal or sorting of trash</option>
+                                <option value="Unauthorized Headwear">Wearing caps/hats inside academic buildings</option>
+                            </select>
+                        </div>
+
+                        <div id="offense-summary-box" class="selected-summary" style="display: none;">
+                            <strong>Policy Metric:</strong>
+                            <p id="offense-description" style="color: #495057; margin-top: 3px;"></p>
+                        </div>
+                        
+                        <button class="submit-btn" onclick="fileOffenseReport()">Submit to History Log</button>
+                    </div>
+
+                    <div id="student-parent-info-box" class="info-card-box" style="display: none;">
+                        <h3 style="color: #0d6efd; font-size: 1.1rem; margin-bottom: 10px;">Student & Parent Monitoring</h3>
+                        <p style="font-size: 0.88rem; color: #495057; line-height: 1.5;">
+                            Welcome! To protect student privacy, master infraction logs are restricted.
+                        </p>
+                        <br>
+                        <p style="font-size: 0.88rem; color: #495057; line-height: 1.5;">
+                            Please enter your official <strong>Student ID</strong> in the search bar to verify and monitor records.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="history-container">
+                    <div class="role-tabs">
+                        <button id="tab-officer" class="tab-btn active" onclick="setRoleFilter('officer')">PDSA Officer</button>
+                        <button id="tab-teacher" class="tab-btn" onclick="setRoleFilter('teacher')">Teacher View</button>
+                        <button id="tab-parent" class="tab-btn" onclick="setRoleFilter('parent')">Student / Parent Portal</button>
+                    </div>
+
+                    <div id="parent-search" class="search-box-highlight" style="display: none;">
+                        <input type="text" id="parent-search-id" placeholder="Enter Student ID (e.g., 2026-00011)">
+                        <button onclick="executeParentLookup()">Search Record</button>
+                    </div>
+
+                    <h3 id="table-title" style="font-size: 1rem; margin-bottom: 8px; color: #495057;">Master History Logs (All Records)</h3>
+                    
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Student ID</th>
+                                    <th>Student Name</th>
+                                    <th>Logged Offense</th>
+                                    <th>Reporter Role</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Liceo de Cagayan University - Prefect of Discipline and Student Affairs. Local Prototype.</p>
+    </footer>
+
+    <script>
+        let infractionDatabase = [
+            { id: "2026-00011", name: "Shawn Mendoza", offense: "ID Violation", reporter: "PDSA Officer" },
+            { id: "2026-00022", name: "Ed Concepcion", offense: "Grooming Policy", reporter: "Teacher" },
+            { id: "2026-00011", name: "Shawn Mendoza", offense: "Campus Loitering", reporter: "Teacher" }
+        ];
+
+        let currentRoleView = 'officer';
+        let activeVerificationOTP = null;
+
+        window.onload = function() {
+            if (localStorage.getItem('pdsa_isLoggedIn') === 'true') {
+                loadAuthenticatedDashboard();
+            } else {
+                switchView('login-view');
+            }
+        };
+
+        function switchView(viewId) {
+            document.getElementById('login-view').style.display = 'none';
+            document.getElementById('signup-view').style.display = 'none';
+            document.getElementById('reset-view').style.display = 'none';
+            document.getElementById('dashboard-view').style.display = 'none';
+            hideAlerts();
+            document.getElementById(viewId).style.display = 'block';
+        }
+
+        function hideAlerts() {
+            const alerts = ['login-alert', 'signup-alert', 'reset-alert', 'dashboard-alert'];
+            alerts.forEach(id => { if(document.getElementById(id)) document.getElementById(id).style.display = 'none'; });
+        }
+
+        // Send Email Verification Code
+        function sendVerificationCode() {
+            const email = document.getElementById('reg-email').value.trim().toLowerCase();
+            const alertBox = document.getElementById('signup-alert');
+
+            if (!email || !email.endsWith('@liceo.edu.ph')) {
+                showAlert(alertBox, "Please enter a valid @liceo.edu.ph email address first.", "error");
+                return;
+            }
+
+            // Generate random 6-digit OTP code
+            activeVerificationOTP = Math.floor(100000 + Math.random() * 900000).toString();
+            document.getElementById('reg-code').disabled = false;
+            
+            // Displays code in green prompt message for prototype testing
+            showAlert(alertBox, `Verification Code Sent! (Demo OTP Code: ${activeVerificationOTP})`, "success");
+        }
+
+        // Register Account
+        function processSignUp() {
+            const role = document.getElementById('reg-role').value;
+            const idNum = document.getElementById('reg-id').value.trim();
+            const email = document.getElementById('reg-email').value.trim().toLowerCase();
+            const inputCode = document.getElementById('reg-code').value.trim();
+            const pass = document.getElementById('reg-pass').value;
+            const alertBox = document.getElementById('signup-alert');
+
+            if (!idNum || !email || !pass || !role) { showAlert(alertBox, "All fields are required.", "error"); return; }
+            if (!email.endsWith('@liceo.edu.ph')) { showAlert(alertBox, "Must use @liceo.edu.ph school email.", "error"); return; }
+            if (!activeVerificationOTP || inputCode !== activeVerificationOTP) { showAlert(alertBox, "Invalid or missing OTP code. Click 'Send Code' first.", "error"); return; }
+            if (pass.length < 6) { showAlert(alertBox, "Password must be at least 6 characters.", "error"); return; }
+
+            localStorage.setItem('pdsa_registeredEmail', email);
+            localStorage.setItem('pdsa_registeredPassword', pass);
+            localStorage.setItem('pdsa_registeredRole', role);
+
+            activeVerificationOTP = null;
+            document.getElementById('reg-code').value = "";
+            document.getElementById('reg-code').disabled = true;
+
+            switchView('login-view');
+            showAlert(document.getElementById('login-alert'), `Account created as ${role}! Log in below.`, "success");
+        }
+
+        function processLogin() {
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const pass = document.getElementById('login-pass').value;
+            const alertBox = document.getElementById('login-alert');
+            const dbEmail = localStorage.getItem('pdsa_registeredEmail');
+            const dbPass = localStorage.getItem('pdsa_registeredPassword');
+            const dbRole = localStorage.getItem('pdsa_registeredRole') || "PDSA Officer";
+
+            if (!email.endsWith('@liceo.edu.ph')) {
+                showAlert(alertBox, "Invalid credentials formatting.", "error");
+                return;
+            }
+
+            if (email === 'admin@liceo.edu.ph' && pass === '123456') {
+                localStorage.setItem('pdsa_isLoggedIn', 'true');
+                localStorage.setItem('pdsa_currentUser', email);
+                localStorage.setItem('pdsa_currentUserRole', 'PDSA Officer');
+                loadAuthenticatedDashboard();
+            } else if (email === dbEmail && pass === dbPass && dbEmail !== null) {
+                localStorage.setItem('pdsa_isLoggedIn', 'true');
+                localStorage.setItem('pdsa_currentUser', email);
+                localStorage.setItem('pdsa_currentUserRole', dbRole);
+                loadAuthenticatedDashboard();
+            } else {
+                showAlert(alertBox, "Invalid credentials.", "error");
+            }
+        }
+
+        function processPasswordReset() {
+            const email = document.getElementById('reset-email').value.trim().toLowerCase();
+            const alertBox = document.getElementById('reset-alert');
+            if (!email.endsWith('@liceo.edu.ph')) { showAlert(alertBox, "Invalid school domain.", "error"); return; }
+            showAlert(alertBox, "A reset key link has been sent to your institutional inbox.", "success");
+        }
+
+        function loadAuthenticatedDashboard() {
+            switchView('dashboard-view');
+            const currentUser = localStorage.getItem('pdsa_currentUser') || "admin@liceo.edu.ph";
+            const currentRole = localStorage.getItem('pdsa_currentUserRole') || "PDSA Officer";
+
+            document.getElementById('user-display').innerText = `${currentUser} (${currentRole})`;
+            document.getElementById('user-display').style.display = 'inline-block';
+            document.getElementById('nav-auth-btn').innerText = 'Logout';
+
+            // Show/Hide Left Panel according to User Role
+            if (currentRole === 'Student' || currentRole === 'Parent') {
+                document.getElementById('offense-log-box').style.display = 'none';
+                document.getElementById('student-parent-info-box').style.display = 'block';
+                setRoleFilter('parent');
+            } else {
+                document.getElementById('offense-log-box').style.display = 'block';
+                document.getElementById('student-parent-info-box').style.display = 'none';
+                setRoleFilter(currentRole === 'Teacher' ? 'teacher' : 'officer');
+            }
+        }
+
+        function handleNavbarAction() {
+            if (localStorage.getItem('pdsa_isLoggedIn') === 'true') {
+                localStorage.removeItem('pdsa_isLoggedIn');
+                localStorage.removeItem('pdsa_currentUser');
+                localStorage.removeItem('pdsa_currentUserRole');
+                document.getElementById('user-display').style.display = 'none';
+                document.getElementById('nav-auth-btn').innerText = 'Login';
+                switchView('login-view');
+            } else {
+                switchView('login-view');
+            }
+        }
+
+        function renderTableData(dataset) {
+            const tbody = document.getElementById('history-table-body');
+            tbody.innerHTML = "";
+
+            if(dataset.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#888;">No historical records found for this query.</td></tr>`;
+                return;
+            }
+
+            dataset.forEach(item => {
+                const badgeClass = (item.reporter === 'PDSA Officer') ? 'badge-officer' : 'badge-teacher';
+                const row = `<tr>
+                    <td><strong>${item.id}</strong></td>
+                    <td>${item.name}</td>
+                    <td>${item.offense}</td>
+                    <td><span class="badge ${badgeClass}">${item.reporter}</span></td>
+                </tr>`;
+                tbody.insertAdjacentHTML('beforeend', row);
+            });
+        }
+
+        function setRoleFilter(role) {
+            currentRoleView = role;
+            
+            document.getElementById('tab-officer').classList.remove('active');
+            document.getElementById('tab-teacher').classList.remove('active');
+            document.getElementById('tab-parent').classList.remove('active');
+            document.getElementById('tab-' + role).classList.add('active');
+
+            const isParentOrStudentTab = (role === 'parent');
+            document.getElementById('parent-search').style.display = isParentOrStudentTab ? 'flex' : 'none';
+
+            if (role === 'officer') {
+                document.getElementById('table-title').innerText = "Master History Logs (All Records Viewable)";
+                renderTableData(infractionDatabase);
+            } else if (role === 'teacher') {
+                document.getElementById('table-title').innerText = "Logs Submitted By Academic Faculty/Teachers Only";
+                const filtered = infractionDatabase.filter(item => item.reporter === 'Teacher');
+                renderTableData(filtered);
+            } else if (role === 'parent') {
+                document.getElementById('table-title').innerText = "Student & Parent Identification Lookup";
+                renderTableData([]); // Blank by default until student ID is searched
+            }
+        }
+
+        function executeParentLookup() {
+            const searchId = document.getElementById('parent-search-id').value.trim();
+            if(!searchId) { alert("Please input the Student ID Number (e.g., 2026-00011)."); return; }
+            
+            document.getElementById('table-title').innerText = `Isolated History Records for Student ID: ${searchId}`;
+            const filtered = infractionDatabase.filter(item => item.id.toLowerCase() === searchId.toLowerCase());
+            renderTableData(filtered);
+        }
+
+        function updateOffenseDetails() {
+            const sel = document.getElementById('offense-selector').value;
+            const box = document.getElementById('offense-summary-box');
+            const desc = document.getElementById('offense-description');
+
+            if(!sel) { box.style.display = 'none'; return; }
+            box.style.display = 'block';
+
+            if(sel === 'ID Violation') desc.innerText = "Mandatory wear of active campus lanyard within parameter checkpoints.";
+            else if(sel === 'Uniform Non-compliance') desc.innerText = "Unprescribed color combinations or modification structures.";
+            else if(sel === 'Grooming Policy') desc.innerText = "Hair cut parameters threshold violation metrics.";
+            else desc.innerText = "Minor infraction guidelines profile tier documented under standard code policies.";
+        }
+
+        function fileOffenseReport() {
+            const activeUserRole = localStorage.getItem('pdsa_currentUserRole');
+            if (activeUserRole === 'Student' || activeUserRole === 'Parent') {
+                alert("Unauthorized action. Students and Parents cannot log infraction reports.");
+                return;
+            }
+
+            const name = document.getElementById('stud-name').value.trim();
+            const id = document.getElementById('stud-id').value.trim();
+            const offense = document.getElementById('offense-selector').value;
+            const alertBox = document.getElementById('dashboard-alert');
+
+            if(!name || !id || !offense) { alert("Please fill out all student details first."); return; }
+
+            const reporterRole = activeUserRole || "PDSA Officer";
+            
+            infractionDatabase.unshift({ id: id, name: name, offense: offense, reporter: reporterRole });
+
+            showAlert(alertBox, `Success! Infraction for ${name} logged under ${reporterRole} authority.`, "success");
+            
+            document.getElementById('stud-name').value = "";
+            document.getElementById('stud-id').value = "";
+            document.getElementById('offense-selector').value = "";
+            document.getElementById('offense-summary-box').style.display = 'none';
+
+            setRoleFilter(currentRoleView);
+        }
+
+        document.getElementById('parent-search-id')?.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') executeParentLookup();
+        });
+
+        function showAlert(element, text, type) {
+            element.innerText = text; element.style.display = 'block';
+            element.className = type === 'error' ? 'message error-msg' : 'message success-msg';
+        }
+    </script>
+</body>
+</html>
